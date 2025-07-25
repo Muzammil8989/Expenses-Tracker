@@ -1,42 +1,52 @@
-"use client"
+import React from "react";
+import {
+  View,
+  StyleSheet,
+  Animated,
+  Dimensions,
+  Platform,
+  StatusBar,
+  ScrollView,
+} from "react-native";
+import { useExpense } from "../context/ExpenseContext";
+import { Title, useTheme, Text } from "react-native-paper";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { LinearGradient } from "expo-linear-gradient";
+import { TouchableOpacity } from "react-native-gesture-handler";
 
-import React from "react"
-import { View, StyleSheet, Animated, Dimensions, Platform, StatusBar } from "react-native"
-import { useExpense } from "../context/ExpenseContext"
-import { Title, useTheme, Text } from "react-native-paper"
-import Icon from "react-native-vector-icons/MaterialCommunityIcons"
-import { LinearGradient } from "expo-linear-gradient"
-import { TouchableOpacity } from "react-native-gesture-handler"
-
-const { width, height } = Dimensions.get("window")
-const CARD_HEIGHT = 240
-const HEADER_HEIGHT = height * 0.35
-const CARD_MARGIN = 20
-const CARD_WIDTH = width - CARD_MARGIN * 2
+const { width, height } = Dimensions.get("window");
+const CARD_HEIGHT = 240;
+const HEADER_HEIGHT = height * 0.35;
+const CARD_MARGIN = 20;
+const CARD_WIDTH = width - CARD_MARGIN * 2;
 
 const MonthlyRecordsScreen = ({ navigation }) => {
-  const { getAllMonthsData, formatPKR, formatMonthYear } = useExpense()
-  const theme = useTheme()
-  const scrollY = React.useRef(new Animated.Value(0)).current
-  const monthsData = getAllMonthsData()
+  const { getAllMonthsData, formatPKR, formatMonthYear } = useExpense();
+  const theme = useTheme();
+  const scrollY = React.useRef(new Animated.Value(0)).current;
+  const monthsData = getAllMonthsData();
 
   const headerOpacity = scrollY.interpolate({
     inputRange: [0, HEADER_HEIGHT * 0.5],
     outputRange: [1, 0],
     extrapolate: "clamp",
-  })
+  });
 
   const headerScale = scrollY.interpolate({
     inputRange: [0, HEADER_HEIGHT],
     outputRange: [1, 0.8],
     extrapolate: "clamp",
-  })
+  });
 
-  const CircularProgress = ({ progress, size = 60, strokeWidth = 6, color = "#10B981" }) => {
-    const radius = (size - strokeWidth) / 2
-    const circumference = radius * 2 * Math.PI
-    const strokeDasharray = circumference
-    const strokeDashoffset = circumference - progress * circumference
+  const CircularProgress = ({
+    progress,
+    size = 60,
+    strokeWidth = 6,
+    color = "#10B981",
+  }) => {
+    const radius = (size - strokeWidth) / 2;
+    const circumference = radius * 2 * Math.PI;
+    const strokeDashoffset = circumference - progress * circumference;
 
     return (
       <View style={{ width: size, height: size }}>
@@ -67,12 +77,14 @@ const MonthlyRecordsScreen = ({ navigation }) => {
             ]}
           />
           <View style={styles.circularProgressCenter}>
-            <Text style={[styles.progressPercentage, { color }]}>{Math.round(progress * 100)}%</Text>
+            <Text style={[styles.progressPercentage, { color }]}>
+              {Math.round(progress * 100)}%
+            </Text>
           </View>
         </View>
       </View>
-    )
-  }
+    );
+  };
 
   const WaveBackground = () => (
     <View style={styles.waveContainer}>
@@ -80,33 +92,35 @@ const MonthlyRecordsScreen = ({ navigation }) => {
       <View style={[styles.wave, styles.wave2]} />
       <View style={[styles.wave, styles.wave3]} />
     </View>
-  )
+  );
 
   const renderItem = ({ item, index }) => {
-    const inputRange = [-1, 0, CARD_HEIGHT * index, CARD_HEIGHT * (index + 2)]
+    const inputRange = [-1, 0, CARD_HEIGHT * index, CARD_HEIGHT * (index + 2)];
     const scale = scrollY.interpolate({
       inputRange,
       outputRange: [1, 1, 1, 0.95],
-    })
+    });
     const opacity = scrollY.interpolate({
       inputRange,
       outputRange: [1, 1, 1, 0.6],
-    })
+    });
     const translateY = scrollY.interpolate({
       inputRange,
       outputRange: [0, 0, 0, 50],
-    })
+    });
 
-    const isSavingsPositive = item.savings >= 0
-    const progress = Math.min(Math.max(item.goalAchievement / 100, 0), 1)
-    const savingsColor = isSavingsPositive ? "#10B981" : "#EF4444"
-    const expenseRatio = item.expenses / item.salary
-    const savingsRatio = item.savings / item.salary
-    const gradientColors = isSavingsPositive ? ["#ECFDF5", "#F0FDF4", "#FFFFFF"] : ["#FEF2F2", "#FEF2F2", "#FFFFFF"]
+    const isSavingsPositive = item.savings >= 0;
+    const progress = Math.min(Math.max(item.goalAchievement / 100, 0), 1);
+    const savingsColor = isSavingsPositive ? "#10B981" : "#EF4444";
+    const expenseRatio = item.expenses / item.salary;
+    const savingsRatio = item.savings / item.salary;
+    const gradientColors = isSavingsPositive
+      ? ["#ECFDF5", "#F0FDF4", "#FFFFFF"]
+      : ["#FEF2F2", "#FEF2F2", "#FFFFFF"];
 
     return (
       <Animated.View
-        key={item.month} // Add unique key here
+        key={`month-${item.month}`}
         style={{
           transform: [{ scale }, { translateY }],
           opacity,
@@ -115,7 +129,9 @@ const MonthlyRecordsScreen = ({ navigation }) => {
       >
         <TouchableOpacity
           activeOpacity={0.9}
-          onPress={() => navigation.navigate("MonthDetails", { month: item.month })}
+          onPress={() =>
+            navigation.navigate("MonthDetails", { month: item.month })
+          }
         >
           <View style={styles.cardShadow}>
             <LinearGradient
@@ -129,18 +145,14 @@ const MonthlyRecordsScreen = ({ navigation }) => {
                 style={[
                   styles.decorativeCircle,
                   styles.circle1,
-                  {
-                    backgroundColor: `${savingsColor}15`,
-                  },
+                  { backgroundColor: `${savingsColor}15` },
                 ]}
               />
               <View
                 style={[
                   styles.decorativeCircle,
                   styles.circle2,
-                  {
-                    backgroundColor: `${theme.colors.primary}10`,
-                  },
+                  { backgroundColor: `${theme.colors.primary}10` },
                 ]}
               />
 
@@ -148,33 +160,54 @@ const MonthlyRecordsScreen = ({ navigation }) => {
                 {/* Header Section */}
                 <View style={styles.cardHeader}>
                   <View style={styles.monthInfo}>
-                    <Text style={[styles.monthTitle, { color: theme.colors.text }]}>{formatMonthYear(item.month)}</Text>
+                    <Text
+                      style={[styles.monthTitle, { color: theme.colors.text }]}
+                    >
+                      {formatMonthYear(item.month)}
+                    </Text>
                     <View
                       style={[
                         styles.statusIndicator,
-                        {
-                          backgroundColor: savingsColor,
-                        },
+                        { backgroundColor: savingsColor },
                       ]}
                     >
-                      <Icon name={isSavingsPositive ? "trending-up" : "trending-down"} size={12} color="white" />
+                      <Icon
+                        name={
+                          isSavingsPositive ? "trending-up" : "trending-down"
+                        }
+                        size={12}
+                        color="white"
+                      />
                     </View>
                   </View>
                   <View style={styles.salaryBadge}>
                     <Icon name="wallet" size={16} color="#6366F1" />
-                    <Text style={styles.salaryAmount}>{formatPKR(item.salary)}</Text>
+                    <Text style={styles.salaryAmount}>
+                      {formatPKR(item.salary)}
+                    </Text>
                   </View>
                 </View>
 
                 {/* Metrics Grid */}
                 <View style={styles.metricsGrid}>
                   <View style={styles.metricCard}>
-                    <View style={[styles.metricIconContainer, { backgroundColor: "#FEE2E2" }]}>
-                      <Icon name="credit-card-outline" size={20} color="#EF4444" />
+                    <View
+                      style={[
+                        styles.metricIconContainer,
+                        { backgroundColor: "#FEE2E2" },
+                      ]}
+                    >
+                      <Icon
+                        name="credit-card-outline"
+                        size={20}
+                        color="#EF4444"
+                      />
                     </View>
                     <View style={styles.metricInfo}>
                       <Text style={styles.metricLabel}>Expenses</Text>
-                      <Text style={[styles.metricValue, { color: "#EF4444" }]}>{formatPKR(item.expenses)}</Text>
+                      <Text style={[styles.metricValue, { color: "#EF4444" }]}>
+                        {formatPKR(item.expenses)}
+                      </Text>
                       <View style={styles.ratioBar}>
                         <View
                           style={[
@@ -193,22 +226,31 @@ const MonthlyRecordsScreen = ({ navigation }) => {
                     <View
                       style={[
                         styles.metricIconContainer,
-                        {
-                          backgroundColor: `${savingsColor}20`,
-                        },
+                        { backgroundColor: `${savingsColor}20` },
                       ]}
                     >
-                      <Icon name={isSavingsPositive ? "piggy-bank" : "bank-remove"} size={20} color={savingsColor} />
+                      <Icon
+                        name={isSavingsPositive ? "piggy-bank" : "bank-remove"}
+                        size={20}
+                        color={savingsColor}
+                      />
                     </View>
                     <View style={styles.metricInfo}>
                       <Text style={styles.metricLabel}>Savings</Text>
-                      <Text style={[styles.metricValue, { color: savingsColor }]}>{formatPKR(item.savings)}</Text>
+                      <Text
+                        style={[styles.metricValue, { color: savingsColor }]}
+                      >
+                        {formatPKR(item.savings)}
+                      </Text>
                       <View style={styles.ratioBar}>
                         <View
                           style={[
                             styles.ratioFill,
                             {
-                              width: `${Math.min(Math.abs(savingsRatio) * 100, 100)}%`,
+                              width: `${Math.min(
+                                Math.abs(savingsRatio) * 100,
+                                100
+                              )}%`,
                               backgroundColor: savingsColor,
                             },
                           ]}
@@ -221,15 +263,28 @@ const MonthlyRecordsScreen = ({ navigation }) => {
                 {/* Goal Progress Section */}
                 <View style={styles.goalSection}>
                   <View style={styles.goalInfo}>
-                    <Text style={styles.goalLabel}>Monthly Goal Achievement</Text>
-                    <Text style={[styles.goalPercentage, { color: savingsColor }]}>
+                    <Text style={styles.goalLabel}>
+                      Monthly Goal Achievement
+                    </Text>
+                    <Text
+                      style={[styles.goalPercentage, { color: savingsColor }]}
+                    >
                       {item.goalAchievement.toFixed(1)}%
                     </Text>
                   </View>
                   <View style={styles.progressContainer}>
-                    <CircularProgress progress={progress} color={savingsColor} size={50} strokeWidth={4} />
+                    <CircularProgress
+                      progress={progress}
+                      color={savingsColor}
+                      size={50}
+                      strokeWidth={4}
+                    />
                     <View style={styles.actionButton}>
-                      <Icon name="chevron-right" size={20} color={theme.colors.primary} />
+                      <Icon
+                        name="chevron-right"
+                        size={20}
+                        color={theme.colors.primary}
+                      />
                     </View>
                   </View>
                 </View>
@@ -238,20 +293,29 @@ const MonthlyRecordsScreen = ({ navigation }) => {
           </View>
         </TouchableOpacity>
       </Animated.View>
-    )
-  }
+    );
+  };
 
-  const totalSavings = monthsData.reduce((sum, month) => sum + month.savings, 0)
-  const avgSavings = monthsData.length > 0 ? totalSavings / monthsData.length : 0
-  const bestMonth = monthsData.reduce((best, current) => (current.savings > best.savings ? current : best), {
-    savings: Number.NEGATIVE_INFINITY,
-  })
+  const totalSavings = monthsData.reduce(
+    (sum, month) => sum + month.savings,
+    0
+  );
+  const avgSavings =
+    monthsData.length > 0 ? totalSavings / monthsData.length : 0;
+  const bestMonth = monthsData.reduce(
+    (best, current) => (current.savings > best.savings ? current : best),
+    { savings: Number.NEGATIVE_INFINITY }
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: "#F8FAFC" }]}>
       <StatusBar barStyle="light-content" backgroundColor="#6366F1" />
+
       <Animated.ScrollView
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -277,10 +341,9 @@ const MonthlyRecordsScreen = ({ navigation }) => {
               <View style={styles.headerTop}>
                 <View>
                   <Title style={styles.screenTitle}>Financial Journey</Title>
-                  <Text style={styles.headerSubtitle}>Your monthly expense tracking overview</Text>
-                </View>
-                <View style={styles.headerIcon}>
-                  <Icon name="chart-line" size={32} color="white" />
+                  <Text style={styles.headerSubtitle}>
+                    Your monthly expense tracking overview
+                  </Text>
                 </View>
               </View>
 
@@ -292,7 +355,9 @@ const MonthlyRecordsScreen = ({ navigation }) => {
                 </View>
                 <View style={styles.statCard}>
                   <Icon name="piggy-bank" size={24} color="white" />
-                  <Text style={styles.statValue}>{formatPKR(totalSavings)}</Text>
+                  <Text style={styles.statValue}>
+                    {formatPKR(totalSavings)}
+                  </Text>
                   <Text style={styles.statLabel}>Total Saved</Text>
                 </View>
                 <View style={styles.statCard}>
@@ -311,23 +376,40 @@ const MonthlyRecordsScreen = ({ navigation }) => {
             <>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Monthly Records</Text>
-                <Text style={styles.sectionSubtitle}>Tap any card to view detailed breakdown</Text>
+                <Text style={styles.sectionSubtitle}>
+                  Tap any card to view detailed breakdown
+                </Text>
               </View>
-              {/* Fixed: Added key prop to each rendered item */}
-              {monthsData.map((item, index) => renderItem({ item, index }))}
+
+              {/* Render months in reverse chronological order */}
+              {[...monthsData].reverse().map((item, index) => (
+                <React.Fragment key={`month-${item.month}`}>
+                  {renderItem({ item, index })}
+                </React.Fragment>
+              ))}
             </>
           ) : (
             <View style={styles.emptyState}>
-              <LinearGradient colors={["#F0F9FF", "#E0F2FE"]} style={styles.emptyContainer}>
+              <LinearGradient
+                colors={["#F0F9FF", "#E0F2FE"]}
+                style={styles.emptyContainer}
+              >
                 <View style={styles.emptyIconContainer}>
                   <Icon name="chart-box-outline" size={64} color="#0EA5E9" />
                 </View>
                 <Title style={styles.emptyTitle}>Start Your Journey</Title>
                 <Text style={styles.emptyText}>
-                  Begin tracking your expenses to see beautiful monthly summaries and insights here.
+                  Begin tracking your expenses to see beautiful monthly
+                  summaries and insights here.
                 </Text>
-                <TouchableOpacity style={styles.ctaButton} onPress={() => navigation.navigate("AddExpense")}>
-                  <LinearGradient colors={["#6366F1", "#8B5CF6"]} style={styles.ctaGradient}>
+                <TouchableOpacity
+                  style={styles.ctaButton}
+                  onPress={() => navigation.navigate("AddExpense")}
+                >
+                  <LinearGradient
+                    colors={["#6366F1", "#8B5CF6"]}
+                    style={styles.ctaGradient}
+                  >
                     <Icon name="plus-circle" size={20} color="white" />
                     <Text style={styles.ctaText}>Add Your First Expense</Text>
                   </LinearGradient>
@@ -338,8 +420,8 @@ const MonthlyRecordsScreen = ({ navigation }) => {
         </View>
       </Animated.ScrollView>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -393,7 +475,7 @@ const styles = StyleSheet.create({
   headerContent: {
     flex: 1,
     padding: 24,
-    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    paddingTop: Platform.OS === "ios" ? 60 : StatusBar.currentHeight + 20,
     justifyContent: "space-between",
   },
   headerTop: {
@@ -702,6 +784,6 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-})
+});
 
-export default MonthlyRecordsScreen
+export default MonthlyRecordsScreen;

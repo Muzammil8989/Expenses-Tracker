@@ -1,16 +1,24 @@
-import { useState } from "react"
-import { View, ScrollView, StyleSheet, Dimensions, Platform, StatusBar, TextInput } from "react-native"
-import { Text } from "react-native-paper"
-import { SafeAreaView } from "react-native-safe-area-context"
-import Icon from "react-native-vector-icons/MaterialCommunityIcons"
-import { LinearGradient } from "expo-linear-gradient"
-import { TouchableOpacity } from "react-native-gesture-handler"
-import { useExpense } from "../context/ExpenseContext"
-import StatCard from "../components/StatCard"
-import ProgressBar from "../components/ProgressBar"
+import { useState } from "react";
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  Dimensions,
+  Platform,
+  StatusBar,
+  TextInput,
+} from "react-native";
+import { Text } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { LinearGradient } from "expo-linear-gradient";
+import { TouchableOpacity } from "react-native-gesture-handler";
+import { useExpense } from "../context/ExpenseContext";
+import StatCard from "../components/StatCard";
+import ProgressBar from "../components/ProgressBar";
 
-const { width } = Dimensions.get("window")
-const HEADER_HEIGHT = 220
+const { width } = Dimensions.get("window");
+const HEADER_HEIGHT = 250;
 
 const DashboardScreen = ({ navigation }) => {
   const {
@@ -25,29 +33,31 @@ const DashboardScreen = ({ navigation }) => {
     calculateRemainingToSave,
     calculateCurrentMonthExpenses,
     calculateAvgDailyExpense,
-  } = useExpense()
+  } = useExpense();
 
-  const [salaryInput, setSalaryInput] = useState(salary.toString())
-  const [savingsGoalInput, setSavingsGoalInput] = useState(savingsGoal.toString())
+  const [salaryInput, setSalaryInput] = useState(salary.toString());
+  const [savingsGoalInput, setSavingsGoalInput] = useState(
+    savingsGoal.toString()
+  );
 
   const handleSalaryChange = (text) => {
-    setSalaryInput(text)
-    const value = Number.parseFloat(text) || 0
-    setSalary(value)
-  }
+    setSalaryInput(text);
+    const value = Number.parseFloat(text) || 0;
+    setSalary(value);
+  };
 
   const handleSavingsGoalChange = (text) => {
-    setSavingsGoalInput(text)
-    const value = Number.parseFloat(text) || 0
-    setSavingsGoal(value)
-  }
+    setSavingsGoalInput(text);
+    const value = Number.parseFloat(text) || 0;
+    setSavingsGoal(value);
+  };
 
-  const dailyBudget = calculateDailyBudget()
-  const currentSavings = calculateSavings()
-  const savingsProgress = calculateSavingsProgress()
-  const remainingToSave = calculateRemainingToSave()
-  const totalExpenses = calculateCurrentMonthExpenses()
-  const avgDailyExpense = calculateAvgDailyExpense()
+  const dailyBudget = calculateDailyBudget();
+  const currentSavings = calculateSavings();
+  const savingsProgress = calculateSavingsProgress();
+  const remainingToSave = calculateRemainingToSave();
+  const totalExpenses = calculateCurrentMonthExpenses();
+  const avgDailyExpense = calculateAvgDailyExpense();
 
   return (
     <View style={styles.container}>
@@ -59,10 +69,14 @@ const DashboardScreen = ({ navigation }) => {
           <View style={styles.headerContent}>
             <View style={styles.headerTop}>
               <View style={styles.headerTextContainer}>
-                <Text style={styles.headerTitle} numberOfLines={1}>Dashboard</Text>
-                <Text style={styles.headerSubtitle} numberOfLines={1}>Your financial overview</Text>
+                <Text style={styles.headerTitle} numberOfLines={1}>
+                  Dashboard
+                </Text>
+                <Text style={styles.headerSubtitle} numberOfLines={1}>
+                  Your financial overview
+                </Text>
               </View>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.settingsButton}
                 onPress={() => navigation.navigate("Settings")}
               >
@@ -73,28 +87,36 @@ const DashboardScreen = ({ navigation }) => {
             {/* Quick Stats */}
             <View style={styles.quickStats}>
               <View style={styles.statItem}>
-                <Text style={styles.statValue} numberOfLines={1}>{formatPKR(salary)}</Text>
-                <Text style={styles.statLabel} numberOfLines={1}>Monthly Salary</Text>
+                <Text style={styles.statValue} numberOfLines={1}>
+                  {formatPKR(salary)}
+                </Text>
+                <Text style={styles.statLabel} numberOfLines={1}>
+                  Monthly Salary
+                </Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <Text style={styles.statValue} numberOfLines={1}>{formatPKR(savingsGoal)}</Text>
-                <Text style={styles.statLabel} numberOfLines={1}>Savings Goal</Text>
+                <Text style={styles.statValue} numberOfLines={1}>
+                  {formatPKR(savingsGoal)}
+                </Text>
+                <Text style={styles.statLabel} numberOfLines={1}>
+                  Savings Goal
+                </Text>
               </View>
             </View>
           </View>
         </SafeAreaView>
       </LinearGradient>
 
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Input Cards */}
         <View style={styles.inputCards}>
-          <LinearGradient 
-            colors={["#10B981", "#059669"]} 
+          <LinearGradient
+            colors={["#10B981", "#059669"]}
             style={[styles.inputCard, { marginRight: 8 }]}
           >
             <View style={styles.inputCardContent}>
@@ -112,8 +134,8 @@ const DashboardScreen = ({ navigation }) => {
             </View>
           </LinearGradient>
 
-          <LinearGradient 
-            colors={["#3B82F6", "#2563EB"]} 
+          <LinearGradient
+            colors={["#3B82F6", "#2563EB"]}
             style={[styles.inputCard, { marginLeft: 8 }]}
           >
             <View style={styles.inputCardContent}>
@@ -170,15 +192,21 @@ const DashboardScreen = ({ navigation }) => {
           <View style={styles.savingsStats}>
             <View style={styles.savingsStat}>
               <Text style={styles.savingsStatLabel}>Goal</Text>
-              <Text style={styles.savingsStatValue} numberOfLines={1}>{formatPKR(savingsGoal)}</Text>
+              <Text style={styles.savingsStatValue} numberOfLines={1}>
+                {formatPKR(savingsGoal)}
+              </Text>
             </View>
             <View style={styles.savingsStat}>
               <Text style={styles.savingsStatLabel}>Saved</Text>
-              <Text style={styles.savingsStatValue} numberOfLines={1}>{formatPKR(currentSavings)}</Text>
+              <Text style={styles.savingsStatValue} numberOfLines={1}>
+                {formatPKR(currentSavings)}
+              </Text>
             </View>
             <View style={styles.savingsStat}>
               <Text style={styles.savingsStatLabel}>Remaining</Text>
-              <Text style={styles.savingsStatValue} numberOfLines={1}>{formatPKR(remainingToSave)}</Text>
+              <Text style={styles.savingsStatValue} numberOfLines={1}>
+                {formatPKR(remainingToSave)}
+              </Text>
             </View>
           </View>
         </View>
@@ -206,35 +234,39 @@ const DashboardScreen = ({ navigation }) => {
 
         {/* Quick Actions */}
         <View style={styles.quickActions}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.quickAction}
             onPress={() => navigation.navigate("Expenses")}
           >
-            <LinearGradient 
-              colors={["#6366F1", "#8B5CF6"]} 
+            <LinearGradient
+              colors={["#6366F1", "#8B5CF6"]}
               style={styles.quickActionGradient}
             >
               <Icon name="plus-circle" size={24} color="white" />
-              <Text style={styles.quickActionText} numberOfLines={1}>Add Expense</Text>
+              <Text style={styles.quickActionText} numberOfLines={1}>
+                Add Expense
+              </Text>
             </LinearGradient>
           </TouchableOpacity>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.quickAction}
             onPress={() => navigation.navigate("Analytics")}
           >
-            <LinearGradient 
-              colors={["#EC4899", "#DB2777"]} 
+            <LinearGradient
+              colors={["#EC4899", "#DB2777"]}
               style={styles.quickActionGradient}
             >
               <Icon name="chart-bar" size={24} color="white" />
-              <Text style={styles.quickActionText} numberOfLines={1}>View Analytics</Text>
+              <Text style={styles.quickActionText} numberOfLines={1}>
+                View Analytics
+              </Text>
             </LinearGradient>
           </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -416,14 +448,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 8,
     gap: 16,
-
   },
   quickAction: {
     flex: 1,
     borderRadius: 12,
     overflow: "hidden",
-    
-    
   },
   quickActionGradient: {
     flexDirection: "row",
@@ -440,6 +469,6 @@ const styles = StyleSheet.create({
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
     flexShrink: 1,
   },
-})
+});
 
-export default DashboardScreen
+export default DashboardScreen;

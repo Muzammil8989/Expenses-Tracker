@@ -1,51 +1,136 @@
-import { View, StyleSheet } from "react-native"
-import { Text, useTheme } from "react-native-paper"
-import { Ionicons } from "@expo/vector-icons"
+import React, { useEffect, useRef } from "react";
+import { View, StyleSheet, Animated, Platform } from "react-native";
+import { Text } from "react-native-paper";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { LinearGradient } from "expo-linear-gradient";
 
-const StatCard = ({ title, value, icon, footer, valueColor }) => {
-  const theme = useTheme()
+const StatCard = ({
+  title,
+  value,
+  icon,
+  color,
+  theme = "light",
+  animated = false,
+}) => {
+  const scaleAnim = useRef(new Animated.Value(0.9)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (animated) {
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          tension: 50,
+          friction: 8,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 600,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      scaleAnim.setValue(1);
+      fadeAnim.setValue(1);
+    }
+  }, [animated]);
+
+  const gradientColors = [color, `${color}CC`, `${color}99`];
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.container,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.outline || "rgba(0,0,0,0.1)",
+          transform: [{ scale: scaleAnim }],
+          opacity: fadeAnim,
         },
       ]}
     >
-      <Text style={[styles.title, { color: theme.colors.onSurface }]}>
-        <Ionicons name={icon} size={14} color={theme.colors.onSurface} /> {title}
-      </Text>
-      <Text style={[styles.value, { color: valueColor || theme.colors.onSurface }]}>{value}</Text>
-      {footer && <View style={styles.footer}>{footer}</View>}
-    </View>
-  )
-}
+      <LinearGradient
+        colors={gradientColors}
+        style={styles.gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+      >
+        <View style={styles.content}>
+          <View style={styles.header}>
+            <View style={styles.iconContainer}>
+              <Icon name={icon} size={24} color="white" />
+            </View>
+            <View style={styles.sparkle}>
+              <Icon
+                name="star-four-points"
+                size={12}
+                color="rgba(255,255,255,0.6)"
+              />
+            </View>
+          </View>
+
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+
+          <Text style={styles.value} numberOfLines={1}>
+            {value}
+          </Text>
+        </View>
+      </LinearGradient>
+    </Animated.View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
-    width: "48%",
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 12,
-    marginHorizontal: "1%",
-    borderWidth: 1,
-    elevation: 1,
+    flex: 1,
+    borderRadius: 16,
+    overflow: "hidden",
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+  gradient: {
+    flex: 1,
+    padding: 16,
+    minHeight: 120,
+  },
+  content: {
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  sparkle: {
+    opacity: 0.6,
   },
   title: {
-    fontSize: 12,
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
+    fontWeight: "500",
     marginBottom: 4,
-    opacity: 0.8,
+    fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
   value: {
-    fontSize: 16,
-    fontWeight: "bold",
+    fontSize: 20,
+    fontWeight: "800",
+    color: "white",
+    fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-  footer: {
-    marginTop: 8,
-  },
-})
+});
 
-export default StatCard
+export default StatCard;

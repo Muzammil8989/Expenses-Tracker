@@ -1,54 +1,73 @@
-"use client"
+import { useState } from "react";
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  Alert,
+  Platform,
+  StatusBar,
+  Dimensions,
+  TextInput,
+} from "react-native";
+import { Text } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { LinearGradient } from "expo-linear-gradient";
+import { TouchableOpacity } from "react-native-gesture-handler";
+import { useExpense } from "../context/ExpenseContext";
+import ExpenseModal from "../components/ExpenseModal";
 
-import { useState } from "react"
-import { View, ScrollView, StyleSheet, Alert, Platform, StatusBar, Dimensions, TextInput } from "react-native"
-import { Text } from "react-native-paper"
-import { SafeAreaView } from "react-native-safe-area-context"
-import Icon from "react-native-vector-icons/MaterialCommunityIcons"
-import { LinearGradient } from "expo-linear-gradient"
-import { TouchableOpacity } from "react-native-gesture-handler"
-import { useExpense } from "../context/ExpenseContext"
-import ExpenseModal from "../components/ExpenseModal"
-
-const { width } = Dimensions.get("window")
+const { width } = Dimensions.get("window");
 
 const ExpensesScreen = ({ navigation }) => {
-  const { expenses, addExpense, updateExpense, deleteExpense, formatPKR, formatDate, getRecentExpenses } = useExpense()
-  const [modalVisible, setModalVisible] = useState(false)
-  const [editingExpense, setEditingExpense] = useState(null)
-  const [searchQuery, setSearchQuery] = useState("")
+  const {
+    expenses,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    formatPKR,
+    formatDate,
+    getRecentExpenses,
+  } = useExpense();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const recentExpenses = getRecentExpenses(20) // Get last 20 expenses
+  const recentExpenses = getRecentExpenses(20); // Get last 20 expenses
 
   const handleAddExpense = () => {
-    setEditingExpense(null)
-    setModalVisible(true)
-  }
+    setEditingExpense(null);
+    setModalVisible(true);
+  };
 
   const handleEditExpense = (expense) => {
-    setEditingExpense(expense)
-    setModalVisible(true)
-  }
+    setEditingExpense(expense);
+    setModalVisible(true);
+  };
 
   const handleDeleteExpense = (id) => {
-    Alert.alert("Delete Expense", "Are you sure you want to delete this expense?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        onPress: () => deleteExpense(id),
-        style: "destructive",
-      },
-    ])
-  }
+    Alert.alert(
+      "Delete Expense",
+      "Are you sure you want to delete this expense?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          onPress: () => deleteExpense(id),
+          style: "destructive",
+        },
+      ]
+    );
+  };
 
   const handleSaveExpense = (expense) => {
     if (editingExpense) {
-      updateExpense(editingExpense.id, expense)
+      updateExpense(editingExpense.id, expense);
     } else {
-      addExpense(expense)
+      addExpense(expense);
     }
-    setModalVisible(false)
-  }
+    setModalVisible(false);
+  };
 
   const getCategoryIcon = (category) => {
     const icons = {
@@ -60,9 +79,9 @@ const ExpensesScreen = ({ navigation }) => {
       Healthcare: "medical-bag",
       Education: "school",
       Other: "dots-horizontal",
-    }
-    return icons[category] || "cash"
-  }
+    };
+    return icons[category] || "cash";
+  };
 
   const getCategoryColor = (category) => {
     const colors = {
@@ -74,75 +93,106 @@ const ExpensesScreen = ({ navigation }) => {
       Healthcare: "#06B6D4",
       Education: "#84CC16",
       Other: "#6B7280",
-    }
-    return colors[category] || "#6B7280"
-  }
+    };
+    return colors[category] || "#6B7280";
+  };
 
   const filteredExpenses = recentExpenses.filter((expense) => {
-    if (!searchQuery) return true
-    const description = expense.description || ""
-    const category = expense.category || ""
+    if (!searchQuery) return true;
+    const notes = expense.notes || "";
+    const category = expense.category || "";
     return (
-      description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      notes.toLowerCase().includes(searchQuery.toLowerCase()) ||
       category.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-  })
+    );
+  });
 
   const renderExpenseItem = (expense) => {
-    const categoryColor = getCategoryColor(expense.category)
+    const categoryColor = getCategoryColor(expense.category);
 
     return (
       <View key={expense.id} style={styles.expenseCard}>
         <View style={styles.expenseContent}>
           <View style={styles.expenseHeader}>
             <View style={styles.expenseLeft}>
-              <View style={[styles.categoryIcon, { backgroundColor: `${categoryColor}15` }]}>
-                <Icon name={getCategoryIcon(expense.category)} size={20} color={categoryColor} />
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: `${categoryColor}15` },
+                ]}
+              >
+                <Icon
+                  name={getCategoryIcon(expense.category)}
+                  size={20}
+                  color={categoryColor}
+                />
               </View>
               <View style={styles.expenseInfo}>
-                <Text style={styles.expenseDescription} numberOfLines={1}>
-                  {expense.description || "No description"}
+                <Text style={styles.expenseNotes} numberOfLines={1}>
+                  {expense.notes || "No notes"}
                 </Text>
-                <Text style={styles.expenseDate}>{formatDate(expense.date)}</Text>
+                <Text style={styles.expenseDate}>
+                  {formatDate(expense.date)}
+                </Text>
               </View>
             </View>
             <View style={styles.expenseRight}>
-              <Text style={[styles.expenseAmount, { color: categoryColor }]}>{formatPKR(expense.amount)}</Text>
-              <TouchableOpacity
-                style={styles.moreButton}
-                onPress={() => {
-                  Alert.alert("Expense Options", "Choose an action", [
-                    { text: "Cancel", style: "cancel" },
-                    { text: "Edit", onPress: () => handleEditExpense(expense) },
-                    { text: "Delete", onPress: () => handleDeleteExpense(expense.id), style: "destructive" },
-                  ])
-                }}
-              >
-                <Icon name="dots-vertical" size={20} color="#9CA3AF" />
-              </TouchableOpacity>
+              <Text style={[styles.expenseAmount, { color: categoryColor }]}>
+                {formatPKR(expense.amount)}
+              </Text>
             </View>
           </View>
 
           <View style={styles.expenseFooter}>
-            <View style={[styles.categoryBadge, { backgroundColor: `${categoryColor}10` }]}>
-              <Text style={[styles.categoryText, { color: categoryColor }]}>{expense.category}</Text>
+            <View
+              style={[
+                styles.categoryBadge,
+                { backgroundColor: `${categoryColor}10` },
+              ]}
+            >
+              <Text style={[styles.categoryText, { color: categoryColor }]}>
+                {expense.category}
+              </Text>
             </View>
             <View style={styles.paymentInfo}>
               <Icon name="credit-card-outline" size={14} color="#6B7280" />
-              <Text style={styles.paymentText}>{expense.paymentMethod || "Cash"}</Text>
+              <Text style={styles.paymentText}>
+                {expense.paymentMethod || "Cash"}
+              </Text>
             </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionButtons}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.editButton]}
+              onPress={() => handleEditExpense(expense)}
+            >
+              <Icon name="pencil-outline" size={16} color="white" />
+              <Text style={styles.actionButtonText}>Edit</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.deleteButton]}
+              onPress={() => handleDeleteExpense(expense.id)}
+            >
+              <Icon name="trash-can-outline" size={16} color="white" />
+              <Text style={styles.actionButtonText}>Delete</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
-    )
-  }
+    );
+  };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#6366F1" />
 
       {/* Header */}
-      <LinearGradient colors={["#6366F1", "#8B5CF6", "#A855F7"]} style={styles.header}>
+      <LinearGradient
+        colors={["#6366F1", "#8B5CF6", "#A855F7"]}
+        style={styles.header}
+      >
         <SafeAreaView>
           <View style={styles.headerContent}>
             <View style={styles.headerTop}>
@@ -150,9 +200,6 @@ const ExpensesScreen = ({ navigation }) => {
                 <Text style={styles.headerTitle}>Expenses</Text>
                 <Text style={styles.headerSubtitle}>Manage your spending</Text>
               </View>
-              <TouchableOpacity style={styles.addButton} onPress={handleAddExpense}>
-                <Icon name="plus" size={24} color="white" />
-              </TouchableOpacity>
             </View>
 
             {/* Stats */}
@@ -191,34 +238,17 @@ const ExpensesScreen = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Quick Actions */}
-        <View style={styles.quickActions}>
-          <TouchableOpacity style={styles.quickActionButton} onPress={handleAddExpense}>
-            <LinearGradient colors={["#6366F1", "#8B5CF6"]} style={styles.quickActionGradient}>
-              <Icon name="plus-circle" size={24} color="white" />
-              <Text style={styles.quickActionText}>Add Expense</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.quickActionButton} onPress={() => navigation.navigate("MonthlyRecords")}>
-            <LinearGradient colors={["#10B981", "#059669"]} style={styles.quickActionGradient}>
-              <Icon name="chart-line" size={24} color="white" />
-              <Text style={styles.quickActionText}>View Reports</Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-
         {/* Expenses List */}
         <View style={styles.expensesSection}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Expenses</Text>
-            <TouchableOpacity onPress={() => navigation.navigate("MonthlyRecords")}>
-              <Text style={styles.viewAllText}>View All</Text>
-            </TouchableOpacity>
           </View>
 
           {filteredExpenses.length > 0 ? (
-            <ScrollView style={styles.expensesList} showsVerticalScrollIndicator={false}>
+            <ScrollView
+              style={styles.expensesList}
+              showsVerticalScrollIndicator={false}
+            >
               {filteredExpenses.map(renderExpenseItem)}
             </ScrollView>
           ) : (
@@ -226,17 +256,27 @@ const ExpensesScreen = ({ navigation }) => {
               <View style={styles.emptyIconContainer}>
                 <Icon name="receipt-outline" size={64} color="#9CA3AF" />
               </View>
-              <Text style={styles.emptyTitle}>{searchQuery ? "No expenses found" : "No expenses yet"}</Text>
+              <Text style={styles.emptyTitle}>
+                {searchQuery ? "No expenses found" : "No expenses yet"}
+              </Text>
               <Text style={styles.emptyText}>
                 {searchQuery
                   ? "Try adjusting your search terms"
                   : "Add your first expense to get started tracking your spending"}
               </Text>
               {!searchQuery && (
-                <TouchableOpacity style={styles.emptyActionButton} onPress={handleAddExpense}>
-                  <LinearGradient colors={["#6366F1", "#8B5CF6"]} style={styles.emptyActionGradient}>
+                <TouchableOpacity
+                  style={styles.emptyActionButton}
+                  onPress={handleAddExpense}
+                >
+                  <LinearGradient
+                    colors={["#6366F1", "#8B5CF6"]}
+                    style={styles.emptyActionGradient}
+                  >
                     <Icon name="plus-circle" size={20} color="white" />
-                    <Text style={styles.emptyActionText}>Add Your First Expense</Text>
+                    <Text style={styles.emptyActionText}>
+                      Add Your First Expense
+                    </Text>
                   </LinearGradient>
                 </TouchableOpacity>
               )}
@@ -245,6 +285,19 @@ const ExpensesScreen = ({ navigation }) => {
         </View>
       </View>
 
+      {/* Floating Add Button */}
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={handleAddExpense}
+      >
+        <LinearGradient
+          colors={["#6366F1", "#8B5CF6"]}
+          style={styles.floatingButtonGradient}
+        >
+          <Icon name="plus" size={24} color="white" />
+        </LinearGradient>
+      </TouchableOpacity>
+
       <ExpenseModal
         visible={modalVisible}
         onDismiss={() => setModalVisible(false)}
@@ -252,8 +305,8 @@ const ExpensesScreen = ({ navigation }) => {
         expense={editingExpense}
       />
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -284,14 +337,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "rgba(255,255,255,0.8)",
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
-  },
-  addButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    justifyContent: "center",
-    alignItems: "center",
   },
   statsContainer: {
     flexDirection: "row",
@@ -345,31 +390,6 @@ const styles = StyleSheet.create({
     color: "#1F2937",
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-  quickActions: {
-    flexDirection: "row",
-    paddingHorizontal: 20,
-    marginBottom: 20,
-    gap: 12,
-  },
-  quickActionButton: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: "hidden",
-  },
-  quickActionGradient: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-  },
-  quickActionText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "600",
-    marginLeft: 8,
-    fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
-  },
   expensesSection: {
     flex: 1,
     paddingHorizontal: 20,
@@ -386,19 +406,13 @@ const styles = StyleSheet.create({
     color: "#1F2937",
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-  viewAllText: {
-    fontSize: 14,
-    color: "#6366F1",
-    fontWeight: "600",
-    fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
-  },
   expensesList: {
     flex: 1,
   },
   expenseCard: {
     backgroundColor: "white",
     borderRadius: 12,
-    marginBottom: 8,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
@@ -427,7 +441,7 @@ const styles = StyleSheet.create({
   expenseInfo: {
     flex: 1,
   },
-  expenseDescription: {
+  expenseNotes: {
     fontSize: 16,
     fontWeight: "600",
     color: "#1F2937",
@@ -448,13 +462,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-  moreButton: {
-    padding: 4,
-  },
   expenseFooter: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: 8,
   },
   categoryBadge: {
     paddingHorizontal: 8,
@@ -473,6 +485,32 @@ const styles = StyleSheet.create({
   paymentText: {
     fontSize: 12,
     color: "#6B7280",
+    marginLeft: 4,
+    fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
+  },
+  actionButtons: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginTop: 8,
+    gap: 8,
+  },
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+  editButton: {
+    backgroundColor: "#3B82F6",
+  },
+  deleteButton: {
+    backgroundColor: "#EF4444",
+  },
+  actionButtonText: {
+    color: "white",
+    fontSize: 14,
+    fontWeight: "500",
     marginLeft: 4,
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
@@ -525,6 +563,26 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     fontFamily: Platform.OS === "ios" ? "System" : "sans-serif",
   },
-})
+  floatingButton: {
+    position: "absolute",
+    bottom: 30,
+    right: 30,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  floatingButtonGradient: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
 
-export default ExpensesScreen
+export default ExpensesScreen;

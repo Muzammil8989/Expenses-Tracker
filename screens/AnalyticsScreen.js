@@ -1,21 +1,26 @@
-"use client"
+import React from "react";
+import {
+  View,
+  StyleSheet,
+  Dimensions,
+  Platform,
+  StatusBar,
+  Animated,
+} from "react-native";
+import { useTheme, Text, Title } from "react-native-paper";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { PieChart, LineChart, BarChart } from "react-native-chart-kit";
+import { LinearGradient } from "expo-linear-gradient";
+import { TouchableOpacity } from "react-native-gesture-handler";
+import { useExpense } from "../context/ExpenseContext";
 
-import React, { useState } from "react"
-import { View, ScrollView, StyleSheet, Dimensions, Platform, StatusBar, Animated } from "react-native"
-import { Card, useTheme, Text, Title } from "react-native-paper"
-import { SafeAreaView } from "react-native-safe-area-context"
-import Icon from "react-native-vector-icons/MaterialCommunityIcons"
-import { PieChart, LineChart, BarChart } from "react-native-chart-kit"
-import { LinearGradient } from "expo-linear-gradient"
-import { TouchableOpacity } from "react-native-gesture-handler"
-import { useExpense } from "../context/ExpenseContext"
-
-const { width, height } = Dimensions.get("window")
-const HEADER_HEIGHT = height * 0.3
+const { width } = Dimensions.get("window");
+const HEADER_HEIGHT = 300;
+const CHART_HEIGHT = 220;
 
 const AnalyticsScreen = ({ navigation }) => {
-  const theme = useTheme()
-  const scrollY = React.useRef(new Animated.Value(0)).current
+  const theme = useTheme();
+  const scrollY = React.useRef(new Animated.Value(0)).current;
   const {
     getCategoryTotals,
     getPaymentMethodTotals,
@@ -23,24 +28,30 @@ const AnalyticsScreen = ({ navigation }) => {
     expenses,
     formatPKR,
     getExpenseStats,
-  } = useExpense()
+  } = useExpense();
 
-  const categoryTotals = getCategoryTotals()
-  const paymentMethodTotals = getPaymentMethodTotals()
-  const monthlyTrends = getMonthlyTrendsData()
-  const expenseStats = getExpenseStats()
+  const [categoryTotals, paymentMethodTotals, monthlyTrends, expenseStats] =
+    React.useMemo(
+      () => [
+        getCategoryTotals(),
+        getPaymentMethodTotals(),
+        getMonthlyTrendsData(),
+        getExpenseStats(),
+      ],
+      [expenses]
+    );
 
   const headerOpacity = scrollY.interpolate({
     inputRange: [0, HEADER_HEIGHT * 0.5],
     outputRange: [1, 0],
     extrapolate: "clamp",
-  })
+  });
 
   const headerTranslateY = scrollY.interpolate({
     inputRange: [0, HEADER_HEIGHT],
     outputRange: [0, -HEADER_HEIGHT * 0.3],
     extrapolate: "clamp",
-  })
+  });
 
   const chartConfig = {
     backgroundColor: "#ffffff",
@@ -60,40 +71,49 @@ const AnalyticsScreen = ({ navigation }) => {
       strokeWidth: 1,
       stroke: "#E5E7EB",
     },
-  }
+  };
 
   const categoryData = Object.keys(categoryTotals).map((category, index) => {
     const colors = [
-      "#10B981", "#3B82F6", "#8B5CF6", "#F59E0B", "#EF4444",
-      "#06B6D4", "#84CC16", "#EC4899", "#6B7280", "#F97316"
-    ]
+      "#10B981",
+      "#3B82F6",
+      "#8B5CF6",
+      "#F59E0B",
+      "#EF4444",
+      "#06B6D4",
+      "#84CC16",
+      "#EC4899",
+      "#6B7280",
+      "#F97316",
+    ];
     return {
       name: category,
       amount: categoryTotals[category],
       color: colors[index % colors.length],
       legendFontColor: "#374151",
       legendFontSize: 12,
-    }
-  })
+    };
+  });
 
   const paymentData = {
     labels: Object.keys(paymentMethodTotals),
     datasets: [
       {
         data: Object.values(paymentMethodTotals),
-        colors: Object.keys(paymentMethodTotals).map((_, i) => 
-          (opacity = 1) => `rgba(59, 130, 246, ${opacity})`
+        colors: Object.keys(paymentMethodTotals).map(
+          (_, i) =>
+            (opacity = 1) =>
+              `rgba(59, 130, 246, ${opacity})`
         ),
         strokeWidth: 2,
       },
     ],
-  }
+  };
 
   const monthlyData = {
-    labels: monthlyTrends.months.slice(-6).map((month) => {
-      const parts = month.split(' ')
-      return parts[0].substring(0, 3)
-    }),
+    labels: monthlyTrends.months
+      .slice(-6)
+      .map((month) => month.split(" ")[0].substring(0, 3)),
     datasets: [
       {
         data: monthlyTrends.expensesData.slice(-6),
@@ -107,24 +127,47 @@ const AnalyticsScreen = ({ navigation }) => {
       },
     ],
     legend: ["Expenses", "Savings"],
-  }
+  };
 
   const StatCard = ({ title, value, icon, color = "#6366F1" }) => (
-    <View style={[styles.statCard, { backgroundColor: color === "white" ? "rgba(255,255,255,0.15)" : "white" }]}>
+    <View
+      style={[
+        styles.statCard,
+        {
+          backgroundColor:
+            color === "white" ? "rgba(255,255,255,0.15)" : "white",
+        },
+      ]}
+    >
       <View style={[styles.statIcon, { backgroundColor: `${color}20` }]}>
         <Icon name={icon} size={24} color={color} />
       </View>
-      <Text style={[styles.statValue, { color: color === "white" ? "white" : "#1F2937" }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: color === "white" ? "rgba(255,255,255,0.8)" : "#6B7280" }]}>{title}</Text>
+      <Text
+        style={[
+          styles.statValue,
+          { color: color === "white" ? "white" : "#1F2937" },
+        ]}
+      >
+        {value}
+      </Text>
+      <Text
+        style={[
+          styles.statLabel,
+          { color: color === "white" ? "rgba(255,255,255,0.8)" : "#6B7280" },
+        ]}
+      >
+        {title}
+      </Text>
     </View>
-  )
+  );
 
-  const hasData = expenses.length > 0
+  const hasData = expenses.length > 0;
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#6366F1" />
 
+      {/* Animated Header */}
       <Animated.View
         style={[
           styles.headerContainer,
@@ -142,7 +185,9 @@ const AnalyticsScreen = ({ navigation }) => {
             <View style={styles.headerTop}>
               <View>
                 <Title style={styles.screenTitle}>Analytics Dashboard</Title>
-                <Text style={styles.headerSubtitle}>Insights into your spending patterns</Text>
+                <Text style={styles.headerSubtitle}>
+                  Insights into your spending patterns
+                </Text>
               </View>
               <View style={styles.headerIcon}>
                 <Icon name="chart-pie" size={32} color="white" />
@@ -173,36 +218,50 @@ const AnalyticsScreen = ({ navigation }) => {
         </LinearGradient>
       </Animated.View>
 
+      {/* ScrollView Content */}
       <Animated.ScrollView
-        
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        style={{ marginTop: HEADER_HEIGHT }}
+        contentContainerStyle={{
+          ...styles.scrollContent,
+          paddingTop: HEADER_HEIGHT + 16,
+          backgroundColor: "#F8FAFC",
+          paddingBottom: 100,
+          zIndex: -1,
+        }}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: true }
+        )}
       >
-        {/* Content */}
         <View style={styles.contentContainer}>
           {hasData ? (
             <>
-              {/* Category Breakdown */}
+              {/* Category Chart */}
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleSection}>
-                    <View style={[styles.cardIcon, { backgroundColor: "#10B98120" }]}>
-                     <Icon name="chart-pie" size={24} color="#10B981" />
+                    <View
+                      style={[
+                        styles.cardIcon,
+                        { backgroundColor: "#10B98120" },
+                      ]}
+                    >
+                      <Icon name="chart-pie" size={24} color="#10B981" />
                     </View>
                     <View>
                       <Text style={styles.cardTitle}>Category Breakdown</Text>
-                      <Text style={styles.cardSubtitle}>Spending by category</Text>
+                      <Text style={styles.cardSubtitle}>
+                        Spending by category
+                      </Text>
                     </View>
                   </View>
                 </View>
-
                 {categoryData.length > 0 ? (
                   <PieChart
                     data={categoryData}
                     width={width - 40}
-                    height={220}
+                    height={CHART_HEIGHT}
                     chartConfig={chartConfig}
                     accessor="amount"
                     backgroundColor="transparent"
@@ -212,7 +271,9 @@ const AnalyticsScreen = ({ navigation }) => {
                 ) : (
                   <View style={styles.emptyChart}>
                     <Icon name="chart-pie-outline" size={48} color="#9CA3AF" />
-                    <Text style={styles.emptyText}>No category data available</Text>
+                    <Text style={styles.emptyText}>
+                      No category data available
+                    </Text>
                   </View>
                 )}
               </View>
@@ -221,12 +282,19 @@ const AnalyticsScreen = ({ navigation }) => {
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleSection}>
-                    <View style={[styles.cardIcon, { backgroundColor: "#3B82F620" }]}>
+                    <View
+                      style={[
+                        styles.cardIcon,
+                        { backgroundColor: "#3B82F620" },
+                      ]}
+                    >
                       <Icon name="trending-up" size={24} color="#3B82F6" />
                     </View>
                     <View>
                       <Text style={styles.cardTitle}>Monthly Trends</Text>
-                      <Text style={styles.cardSubtitle}>Last 6 months overview</Text>
+                      <Text style={styles.cardSubtitle}>
+                        Last 6 months overview
+                      </Text>
                     </View>
                   </View>
                   <TouchableOpacity
@@ -242,7 +310,7 @@ const AnalyticsScreen = ({ navigation }) => {
                   <LineChart
                     data={monthlyData}
                     width={width - 40}
-                    height={220}
+                    height={CHART_HEIGHT}
                     chartConfig={chartConfig}
                     bezier
                     withVerticalLines={false}
@@ -250,8 +318,14 @@ const AnalyticsScreen = ({ navigation }) => {
                   />
                 ) : (
                   <View style={styles.emptyChart}>
-                    <Icon name="trending-up-outline" size={48} color="#9CA3AF" />
-                    <Text style={styles.emptyText}>No monthly data available</Text>
+                    <Icon
+                      name="trending-up-outline"
+                      size={48}
+                      color="#9CA3AF"
+                    />
+                    <Text style={styles.emptyText}>
+                      No monthly data available
+                    </Text>
                   </View>
                 )}
               </View>
@@ -260,7 +334,12 @@ const AnalyticsScreen = ({ navigation }) => {
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleSection}>
-                    <View style={[styles.cardIcon, { backgroundColor: "#8B5CF620" }]}>
+                    <View
+                      style={[
+                        styles.cardIcon,
+                        { backgroundColor: "#8B5CF620" },
+                      ]}
+                    >
                       <Icon name="credit-card" size={24} color="#8B5CF6" />
                     </View>
                     <View>
@@ -274,7 +353,7 @@ const AnalyticsScreen = ({ navigation }) => {
                   <BarChart
                     data={paymentData}
                     width={width - 40}
-                    height={220}
+                    height={CHART_HEIGHT}
                     chartConfig={chartConfig}
                     verticalLabelRotation={30}
                     fromZero
@@ -282,8 +361,14 @@ const AnalyticsScreen = ({ navigation }) => {
                   />
                 ) : (
                   <View style={styles.emptyChart}>
-                    <Icon name="credit-card-outline" size={48} color="#9CA3AF" />
-                    <Text style={styles.emptyText}>No payment data available</Text>
+                    <Icon
+                      name="credit-card-outline"
+                      size={48}
+                      color="#9CA3AF"
+                    />
+                    <Text style={styles.emptyText}>
+                      No payment data available
+                    </Text>
                   </View>
                 )}
               </View>
@@ -295,10 +380,10 @@ const AnalyticsScreen = ({ navigation }) => {
               </View>
               <Title style={styles.emptyTitle}>No Data to Analyze</Title>
               <Text style={styles.emptyDescription}>
-                Start adding expenses to see beautiful analytics and insights about your spending patterns.
+                Start adding expenses to see beautiful analytics and insights.
               </Text>
-              <TouchableOpacity 
-                style={styles.ctaButton} 
+              <TouchableOpacity
+                style={styles.ctaButton}
                 onPress={() => navigation.navigate("Expenses")}
               >
                 <Icon name="plus-circle" size={20} color="white" />
@@ -309,8 +394,8 @@ const AnalyticsScreen = ({ navigation }) => {
         </View>
       </Animated.ScrollView>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -319,20 +404,20 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 20,
-    paddingTop: 20,
   },
   headerContainer: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: HEADER_HEIGHT,
     zIndex: 10,
+    overflow: "hidden",
   },
   gradientHeader: {
     flex: 1,
     padding: 24,
-    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    paddingTop: Platform.OS === "ios" ? 60 : StatusBar.currentHeight + 20,
   },
   headerContent: {
     flex: 1,
@@ -363,17 +448,19 @@ const styles = StyleSheet.create({
   },
   statsGrid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     marginTop: 20,
     gap: 10,
   },
   statCard: {
-    alignItems: "center",
-    flex: 1,
+    width: "31%",
     padding: 12,
     borderRadius: 12,
     minHeight: 100,
-    justifyContent: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "white",
   },
   statIcon: {
     width: 40,
@@ -394,12 +481,13 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 16,
+    paddingTop: 0,
   },
   card: {
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -449,8 +537,9 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   emptyChart: {
+    height: CHART_HEIGHT,
+    justifyContent: "center",
     alignItems: "center",
-    padding: 32,
   },
   emptyText: {
     fontSize: 14,
@@ -499,6 +588,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginLeft: 8,
   },
-})
+});
 
-export default AnalyticsScreen
+export default AnalyticsScreen;
